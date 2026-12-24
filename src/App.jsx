@@ -1,7 +1,8 @@
 // Name: Abdullah Rasheed | Reg No: 2600013
 import { createContext, useContext, useState } from 'react'
 import { BrowserRouter, Routes, Route, Link, Navigate, useLocation } from 'react-router-dom'
-import Doctors from './Doctors'
+import Doctors, { DoctorDetails } from './Doctors'
+
 const AuthContext = createContext()
 
 function readUser() {
@@ -59,6 +60,7 @@ function AppRoutes() {
         <Route path="/" element={guard(<Home />)} />
         <Route path="/doctors" element={guard(<Doctors />)} />
         <Route path="*" element={<p>404: Page not found</p>} />
+        <Route path="/doctors/:id" element={guard(<DoctorDetails />)} />
       </Routes>
     </>
   )
