@@ -52,3 +52,12 @@ export const removeAppointment = (id) => send(() => {
   save(read().filter((a) => a.id !== id))
   return id
 })
+
+export const restoreAppointment = (item) => send(() => {
+  const list = read()
+  const taken = list.some((a) => a.doctorId === item.doctorId &&
+    Math.abs(new Date(a.time) - new Date(item.time)) < 30 * 60 * 1000)
+  if (taken) throw new Error('Cannot undo: that time is already taken')
+  save([...list, item])
+  return item
+})

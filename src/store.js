@@ -39,6 +39,7 @@ const appointmentsSlice = createSlice({
       })
       .addCase(bookAppointment.fulfilled, (state, action) => { state.items.push(action.payload) })
       .addCase(cancelAppointment.fulfilled, (state, action) => {
+        export const restoreAppointment = createAsyncThunk('appointments/restore', restoreApi)
         state.items = state.items.filter((a) => a.id !== action.payload)
       })
   },
