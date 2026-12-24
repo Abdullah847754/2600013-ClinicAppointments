@@ -1,6 +1,7 @@
 // Name: Abdullah Rasheed | Reg No: 2600013
 import { createContext, useContext, useState } from 'react'
-
+import { BrowserRouter, Routes, Route, Link, Navigate, useLocation } from 'react-router-dom'
+import Doctors from './Doctors'
 const AuthContext = createContext()
 
 function readUser() {
@@ -44,6 +45,24 @@ function Home() {
     </div>
   )
 }
+function AppRoutes() {
+  const { user } = useContext(AuthContext)
+  const location = useLocation()
+  const guard = (page) =>
+    user ? page : <Navigate to="/login" state={{ from: location.pathname }} />
+
+  return (
+    <>
+      <nav><Link to="/">Home</Link> | <Link to="/doctors">Doctors</Link></nav>
+      <Routes>
+        <Route path="/login" element={user ? <Navigate to={location.state?.from || '/'} /> : <Login />} />
+        <Route path="/" element={guard(<Home />)} />
+        <Route path="/doctors" element={guard(<Doctors />)} />
+        <Route path="*" element={<p>404: Page not found</p>} />
+      </Routes>
+    </>
+  )
+}
 
 export default function App() {
   const [user, setUser] = useState(readUser)
@@ -58,7 +77,7 @@ export default function App() {
 
   return (
     <AuthContext.Provider value={{ user, login, logout }}>
-      {user ? <Home /> : <Login />}
+      <BrowserRouter><AppRoutes /></BrowserRouter>
     </AuthContext.Provider>
   )
 }
