@@ -2,7 +2,7 @@
 import { createContext, useContext, useState } from 'react'
 import { BrowserRouter, Routes, Route, Link, Navigate, useLocation } from 'react-router-dom'
 import Doctors, { DoctorDetails } from './Doctors'
-
+import Appointments from './appointments'
 const AuthContext = createContext()
 
 function readUser() {
@@ -54,8 +54,9 @@ function AppRoutes() {
 
   return (
     <>
-      <nav><Link to="/">Home</Link> | <Link to="/doctors">Doctors</Link></nav>
+      <nav> <Link to="/appointments">Appointments</Link>     </nav>
       <Routes>
+        <Route path="/appointments" element={guard(<Appointments />)} />
         <Route path="/login" element={user ? <Navigate to={location.state?.from || '/'} /> : <Login />} />
         <Route path="/" element={guard(<Home />)} />
         <Route path="/doctors" element={guard(<Doctors />)} />
