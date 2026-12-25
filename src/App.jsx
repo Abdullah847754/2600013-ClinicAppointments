@@ -54,24 +54,28 @@ function AppRoutes() {
   const location = useLocation()
   const guard = (page) =>
     user ? page : <Navigate to="/login" state={{ from: location.pathname }} />
+  const isAdmin = user?.role === 'admin'
+  const adminOnly = (page) => guard(isAdmin ? page : <p>403: Forbidden</p>)
 
   return (
     <>
-      <nav> <Link to="/stats">Statistics</Link> <Link to="/appointments">Appointments</Link>  <Link to="/data">Import/Export</Link>   </nav>
+      <nav>
+        <Link to="/">Home</Link> | <Link to="/doctors">Doctors</Link> | <Link to="/appointments">Appointments</Link>
+        {isAdmin && <> | <Link to="/stats">Statistics</Link> | <Link to="/data">Import/Export</Link></>}
+      </nav>
       <Routes>
-        <Route path="/data" element={guard(<Data />)} />
-        <Route path="/stats" element={guard(<Stats />)} />
-        <Route path="/appointments" element={guard(<Appointments />)} />
         <Route path="/login" element={user ? <Navigate to={location.state?.from || '/'} /> : <Login />} />
         <Route path="/" element={guard(<Home />)} />
         <Route path="/doctors" element={guard(<Doctors />)} />
-        <Route path="*" element={<p>404: Page not found</p>} />
         <Route path="/doctors/:id" element={guard(<DoctorDetails />)} />
+        <Route path="/appointments" element={guard(<Appointments />)} />
+        <Route path="/stats" element={adminOnly(<Stats />)} />
+        <Route path="/data" element={adminOnly(<Data />)} />
+        <Route path="*" element={<p>404: Page not found</p>} />
       </Routes>
     </>
   )
 }
-
 export default function App() {
   const [user, setUser] = useState(readUser)
   const login = (data) => {
