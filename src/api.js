@@ -61,3 +61,20 @@ export const restoreAppointment = (item) => send(() => {
   save([...list, item])
   return item
 })
+
+export const importAppointments = (list) => send(() => {
+  if (!Array.isArray(list)) throw new Error('The file must contain a list')
+  const clean = []
+  list.forEach((a, i) => {
+    const validDoctor = doctors.some((d) => d.id === a?.doctorId)
+    if (!a?.id || !validDoctor || Number.isNaN(Date.parse(a.time))) {
+      throw new Error(`Record ${i + 1} is not a valid appointment`)
+    }
+    const clash = clean.some((b) => b.id === a.id || (b.doctorId === a.doctorId &&
+      Math.abs(new Date(b.time) - new Date(a.time)) < 30 * 60 * 1000))
+    if (clash) throw new Error(`Record ${i + 1} is a duplicate or clashes`)
+    clean.push({ id: a.id, doctorId: a.doctorId, time: a.time, fee: price(a.time) })
+  })
+  save(clean)
+  return clean
+})
