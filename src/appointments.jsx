@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { fetchDoctors, fetchAppointments, bookAppointment, cancelAppointment, restoreAppointment } from './store'
+import Modal from './Modal'
 
 export default function Appointments() {
   const dispatch = useDispatch()
@@ -11,6 +12,8 @@ export default function Appointments() {
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
   const [deleted, setDeleted] = useState(null)
+  const [confirm, setConfirm] = useState(null)
+
 
   const load = () => {
     dispatch(fetchDoctors())
@@ -69,14 +72,23 @@ export default function Appointments() {
       <p role="status">{message}</p>
       {deleted && <button disabled={busy} onClick={undo}>Undo</button>}
       {items.length === 0 && <p>Nothing here yet. Book an appointment above.</p>}
-      <ul>
+
+
+            <ul>
         {items.map((a) => (
           <li key={a.id}>
             {doctors.find((d) => d.id === a.doctorId)?.name}, {a.time.replace('T', ' ')}, Rs. {a.fee}
-            <button disabled={busy} onClick={() => cancel(a)}>Cancel</button>
+            <button disabled={busy} onClick={() => setConfirm(a)}>Cancel</button>
           </li>
         ))}
       </ul>
+      {confirm && (
+        <Modal
+          text="Cancel this appointment?"
+          onYes={() => { cancel(confirm); setConfirm(null) }}
+          onNo={() => setConfirm(null)}
+        />
+      )}
     </div>
   )
 }

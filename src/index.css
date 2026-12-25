@@ -110,6 +110,8 @@ code {
   background: var(--code-bg);
 }
 
-:root { --bar: #6b4fbb; --over: #c62828; }
-.bar { height: 16px; background: var(--bar); }
-.bar.over { background: var(--over); }
+:root[data-theme="light"] { --page: #ffffff; --ink: #222222; }
+:root[data-theme="dark"] { --page: #16171d; --ink: #eeeeee; }
+body { background: var(--page); color: var(--ink); }
+p, label, li, a { color: var(--ink); }
+.modal { background: var(--page); color: var(--ink); }

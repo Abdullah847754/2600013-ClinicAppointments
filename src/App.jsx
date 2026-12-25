@@ -49,6 +49,19 @@ function Home() {
     </div>
   )
 }
+
+function ThemeButton() {
+  const [theme, setTheme] = useState(() => localStorage.getItem('theme') || 'light')
+  document.documentElement.dataset.theme = theme
+
+  const toggle = () => {
+    const next = theme === 'light' ? 'dark' : 'light'
+    localStorage.setItem('theme', next)
+    setTheme(next)
+  }
+  return <button onClick={toggle}>{theme === 'light' ? 'Dark' : 'Light'} mode</button>
+}
+
 function AppRoutes() {
   const { user } = useContext(AuthContext)
   const location = useLocation()
@@ -62,6 +75,7 @@ function AppRoutes() {
       <nav>
         <Link to="/">Home</Link> | <Link to="/doctors">Doctors</Link> | <Link to="/appointments">Appointments</Link>
         {isAdmin && <> | <Link to="/stats">Statistics</Link> | <Link to="/data">Import/Export</Link></>}
+        <ThemeButton />
       </nav>
       <Routes>
         <Route path="/login" element={user ? <Navigate to={location.state?.from || '/'} /> : <Login />} />
