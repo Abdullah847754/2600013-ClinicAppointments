@@ -1,16 +1,24 @@
-# React + Vite
+# 2600013 - Clinic Appointments
+Name: Abdullah Rasheed
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A clinic booking app with patient and admin roles.
 
-Currently, two official plugins are available:
+Run: npm install, then npm run dev
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Repository: https://github.com/Abdullah847754/2600013-ClinicAppointments
 
-## React Compiler
+D = 3, API failure rate 9%
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Hard features: H1 time conflict, H4 undo, H8 statistics, H10 import/export
 
-## Expanding the ESLint configuration
+Special rule (price): 20% surcharge for appointments at or after 5 PM
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+| Requirement | Status |
+|---|---|
+| C1, C2, C3, C5 | Done |
+| C8, C10, C12, C16 | Done |
+| C6, C7, C9, C11 | Partly done |
+| C13, C15, C17, C18 | Partly done |
+| C4, C14 | Not done |
+
+Known gaps: no edit form, search, mobile layout or app clock.
