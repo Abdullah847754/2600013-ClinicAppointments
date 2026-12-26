@@ -1,51 +1,35 @@
 // Name: Abdullah Rasheed | Reg No: 2600013
-import { useEffect, useMemo } from 'react'
-import { useDispatch, useSelector } from 'react-redux'
-import { Link } from 'react-router-dom'
-import { fetchDoctors, fetchAppointments } from './store'
+// H8: statistics with a bar chart made of plain div elements
+import { useMemo } from 'react'
+import { useData } from './hooks'
+import { Status, EmptyState } from './ui'
 
 const LIMIT = 2 // doctors with more bookings than this are highlighted
 
-export default function Stats() {
-  const dispatch = useDispatch()
-  const doctors = useSelector((s) => s.doctors)
-  const appointments = useSelector((s) => s.appointments)
-
-  const load = () => {
-    dispatch(fetchDoctors())
-    dispatch(fetchAppointments())
-  }
-  useEffect(load, [dispatch])
-
-  const rows = useMemo(() => doctors.items.map((d) => ({
-    ...d,
-    count: appointments.items.filter((a) => a.doctorId === d.id).length,
-  })), [doctors.items, appointments.items])
-  const total = useMemo(
-    () => appointments.items.reduce((sum, a) => sum + a.fee, 0),
-    [appointments.items],
-  )
-
-  if (doctors.status === 'error' || appointments.status === 'error') {
-    return <p>Could not load. <button onClick={load}>Retry</button></p>
-  }
-  if (doctors.status !== 'done' || appointments.status !== 'done') return <p>Loading...</p>
-  if (appointments.items.length === 0) {
-    return <p>Nothing here yet. <Link to="/appointments">Book an appointment</Link></p>
-  }
-
+function BarRow({ name, count, total }) {
   return (
     <div>
-      <p>Appointments: {appointments.items.length} | Total fees: Rs. {total}</p>
-      {rows.map((r) => (
-        <div key={r.id}>
-          <p>{r.name}: {r.count} {r.count > LIMIT && '(over limit)'}</p>
-          <div
-            className={r.count > LIMIT ? 'bar over' : 'bar'}
-            style={{ width: `${(r.count / appointments.items.length) * 100}%` }}
-          />
-        </div>
-      ))}
+      <p>{name}: {count} {count > LIMIT && '(over limit)'}</p>
+      <div className={count > LIMIT ? 'bar over' : 'bar'} style={{ width: `${(count / total) * 100}%` }} />
+    </div>
+  )
+}
+
+export default function Stats() {
+  const data = useData()
+  const { doctors, appointments } = data
+  const rows = useMemo(() => doctors.map((d) => ({
+    ...d, count: appointments.filter((a) => a.doctorId === d.id).length,
+  })), [doctors, appointments])
+  const total = useMemo(() => appointments.reduce((sum, a) => sum + a.fee, 0), [appointments])
+
+  if (data.status !== 'done') return <Status {...data} />
+  if (appointments.length === 0) return <EmptyState to="/appointments/new" action="Book an appointment" />
+  return (
+    <div>
+      <h2>Statistics</h2>
+      <p>Appointments: {appointments.length} | Total fees: Rs. {total}</p>
+      {rows.map((r) => <BarRow key={r.id} name={r.name} count={r.count} total={appointments.length} />)}
     </div>
   )
 }

@@ -1,8 +1,9 @@
+// Name: Abdullah Rasheed | Reg No: 2600013
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { Provider } from 'react-redux'
 import './index.css'
 import App from './App.jsx'
-import { Provider } from 'react-redux'
 import { store } from './store'
 
 createRoot(document.getElementById('root')).render(

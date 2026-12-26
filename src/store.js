@@ -1,56 +1,62 @@
 // Name: Abdullah Rasheed | Reg No: 2600013
+// Redux Toolkit: one slice for each data type
 import { configureStore, createAsyncThunk, createSlice } from '@reduxjs/toolkit'
-import { listDoctors, listAppointments, addAppointment, removeAppointment, restoreAppointment as restoreApi, updateAppointment } from './api'
+import * as api from './api'
 
-export const fetchDoctors = createAsyncThunk('doctors/list', listDoctors)
-export const fetchAppointments = createAsyncThunk('appointments/list', listAppointments)
-export const bookAppointment = createAsyncThunk('appointments/add', addAppointment)
-export const cancelAppointment = createAsyncThunk('appointments/remove', removeAppointment)
-export const restoreAppointment = createAsyncThunk('appointments/restore', restoreApi)
+// keeps the message and field errors of the fake API
+const thunk = (name, call) => createAsyncThunk(name, async (arg, { rejectWithValue }) => {
+  try {
+    return await call(arg)
+  } catch (error) {
+    return rejectWithValue({ message: error.message, fields: error.fields || {} })
+  }
+})
 
-export const editAppointment = createAsyncThunk('appointments/update', updateAppointment)
+export const fetchDoctors = thunk('doctors/list', api.listDoctors)
+export const fetchPatients = thunk('patients/list', api.listPatients)
+export const fetchAppointments = thunk('appointments/list', api.listAppointments)
+export const addPatient = thunk('patients/add', api.createPatient)
+export const deletePatient = thunk('patients/remove', api.removePatient)
+export const bookAppointment = thunk('appointments/add', api.createAppointment)
+export const editAppointment = thunk('appointments/update', api.updateAppointment)
+export const cancelAppointment = thunk('appointments/remove', api.removeAppointment)
+export const restoreAppointment = thunk('appointments/restore', api.restoreAppointment)
 
-const doctorsSlice = createSlice({
-  name: 'doctors',
+const makeSlice = (name, fetch, more = () => {}) => createSlice({
+  name,
   initialState: { items: [], status: 'loading', error: '' },
   reducers: {},
   extraReducers: (builder) => {
     builder
-      .addCase(fetchDoctors.pending, (state) => { state.status = 'loading' })
-      .addCase(fetchDoctors.fulfilled, (state, action) => {
+      .addCase(fetch.pending, (state) => { if (state.status !== 'done') state.status = 'loading' })
+      .addCase(fetch.fulfilled, (state, action) => {
         state.status = 'done'
         state.items = action.payload
       })
-      .addCase(fetchDoctors.rejected, (state, action) => {
+      .addCase(fetch.rejected, (state, action) => {
         state.status = 'error'
-        state.error = action.error.message
+        state.error = action.payload?.message
       })
+    more(builder)
   },
-})
+}).reducer
 
-const appointmentsSlice = createSlice({
-  name: 'appointments',
-  initialState: { items: [], status: 'loading' },
-  reducers: {},
-  extraReducers: (builder) => {
-    builder
-      .addCase(fetchAppointments.pending, (state) => { state.status = 'loading' })
-      .addCase(fetchAppointments.rejected, (state) => { state.status = 'error' })
-      .addCase(fetchAppointments.fulfilled, (state, action) => {
-        state.status = 'done'
-        state.items = action.payload
-      })
-      .addCase(bookAppointment.fulfilled, (state, action) => { state.items.push(action.payload) })
-      .addCase(editAppointment.fulfilled, (state, action) => {
-        state.items = state.items.map((a) => (a.id === action.payload.id ? action.payload : a))
-      })
-      .addCase(cancelAppointment.fulfilled, (state, action) => {
-        state.items = state.items.filter((a) => a.id !== action.payload)
-      })
-      .addCase(restoreAppointment.fulfilled, (state, action) => { state.items.push(action.payload) })
-  },
-})
+const add = (state, action) => { state.items.push(action.payload) }
+const remove = (state, action) => { state.items = state.items.filter((x) => x.id !== action.payload) }
 
 export const store = configureStore({
-  reducer: { doctors: doctorsSlice.reducer, appointments: appointmentsSlice.reducer },
+  reducer: {
+    doctors: makeSlice('doctors', fetchDoctors),
+    patients: makeSlice('patients', fetchPatients, (b) => {
+      b.addCase(addPatient.fulfilled, add).addCase(deletePatient.fulfilled, remove)
+    }),
+    appointments: makeSlice('appointments', fetchAppointments, (b) => {
+      b.addCase(bookAppointment.fulfilled, add)
+        .addCase(restoreAppointment.fulfilled, add)
+        .addCase(cancelAppointment.fulfilled, remove)
+        .addCase(editAppointment.fulfilled, (state, action) => {
+          state.items = state.items.map((x) => (x.id === action.payload.id ? action.payload : x))
+        })
+    }),
+  },
 })

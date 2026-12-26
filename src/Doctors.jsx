@@ -1,38 +1,44 @@
 // Name: Abdullah Rasheed | Reg No: 2600013
-import { useEffect } from 'react'
-import { useDispatch, useSelector } from 'react-redux'
 import { Link, useParams } from 'react-router-dom'
-import { fetchDoctors } from './store'
-
-function useDoctors() {
-  const dispatch = useDispatch()
-  const state = useSelector((s) => s.doctors)
-  useEffect(() => { dispatch(fetchDoctors()) }, [dispatch])
-  return { ...state, retry: () => dispatch(fetchDoctors()) }
-}
-
-function Status({ status, error, retry }) {
-  if (status === 'loading') return <p>Loading...</p>
-  return <p>{error} <button onClick={retry}>Retry</button></p>
-}
+import { useData } from './hooks'
+import { Status, EmptyState } from './ui'
 
 export default function Doctors() {
-  const data = useDoctors()
+  const data = useData()
   if (data.status !== 'done') return <Status {...data} />
   return (
-    <ul>
-      {data.items.map((d) => (
-        <li key={d.id}><Link to={`/doctors/${d.id}`}>{d.name}</Link></li>
-      ))}
-    </ul>
+    <div>
+      <h2>Doctors</h2>
+      <ul>
+        {data.doctors.map((d) => (
+          <li key={d.id} className="card"><Link to={`/doctors/${d.id}`}>{d.name}</Link><span>{d.specialty}</span></li>
+        ))}
+      </ul>
+    </div>
   )
 }
 
+// joins doctors, appointments and patients
 export function DoctorDetails() {
   const { id } = useParams()
-  const data = useDoctors()
+  const data = useData()
   if (data.status !== 'done') return <Status {...data} />
-  const doctor = data.items.find((d) => d.id === id)
-  if (!doctor) return <p>Doctor not found</p>
-  return <p>{doctor.name} ({doctor.specialty})</p>
+  const doctor = data.doctors.find((d) => d.id === id)
+  if (!doctor) return <p>Doctor not found. <Link to="/doctors">Back</Link></p>
+  const list = data.appointments.filter((a) => a.doctorId === id)
+  return (
+    <div>
+      <h2>{doctor.name}</h2>
+      <p>{doctor.specialty}</p>
+      {list.length === 0 && <EmptyState to="/appointments/new" action="Book an appointment" />}
+      <ul>
+        {list.map((a) => (
+          <li key={a.id} className="card">
+            <Link to={`/appointments/${a.id}`}>{data.patients.find((p) => p.id === a.patientId)?.name}</Link>
+            <span>{a.time.replace('T', ' ')}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
 }

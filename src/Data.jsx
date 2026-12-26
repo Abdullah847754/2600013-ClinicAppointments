@@ -1,23 +1,32 @@
 // Name: Abdullah Rasheed | Reg No: 2600013
-import { useEffect, useState } from 'react'
-import { useDispatch, useSelector } from 'react-redux'
-import { fetchAppointments } from './store'
-import { importAppointments } from './api'
+// H10: export and import a JSON file
+import { useState } from 'react'
+import { importData } from './api'
+import { useData } from './hooks'
+import { Status, Toast } from './ui'
 
 export default function Data() {
-  const dispatch = useDispatch()
-  const { items, status } = useSelector((s) => s.appointments)
-  const [message, setMessage] = useState('')
-
-  useEffect(() => { dispatch(fetchAppointments()) }, [dispatch])
+  const data = useData()
+  const [result, setResult] = useState({ message: '' })
 
   const exportFile = () => {
-    const blob = new Blob([JSON.stringify(items, null, 2)], { type: 'application/json' })
+    const content = { patients: data.patients, appointments: data.appointments }
     const link = document.createElement('a')
-    link.href = URL.createObjectURL(blob)
-    link.download = 'appointments.json'
+    link.href = URL.createObjectURL(new Blob([JSON.stringify(content, null, 2)], { type: 'application/json' }))
+    link.download = 'clinic.json'
     link.click()
     URL.revokeObjectURL(link.href)
+  }
+
+  const send = async (content) => {
+    setResult({ message: 'Importing...' })
+    try {
+      await importData(content)
+      data.load()
+      setResult({ message: 'Import successful' })
+    } catch (error) {
+      setResult({ message: error.message, retry: () => send(content) })
+    }
   }
 
   const importFile = (e) => {
@@ -25,24 +34,23 @@ export default function Data() {
     if (!file) return
     e.target.value = ''
     const reader = new FileReader()
-    reader.onload = async () => {
-      setMessage('Importing...')
+    reader.onload = () => {
       try {
-        await importAppointments(JSON.parse(reader.result))
-        dispatch(fetchAppointments())
-        setMessage('Import successful')
-      } catch (error) {
-        setMessage(error instanceof SyntaxError ? 'This is not a valid JSON file' : error.message)
+        send(JSON.parse(reader.result))
+      } catch {
+        setResult({ message: 'This is not a valid JSON file' })
       }
     }
     reader.readAsText(file)
   }
 
+  if (data.status !== 'done') return <Status {...data} />
   return (
     <div>
-      <button onClick={exportFile} disabled={status !== 'done'}>Export</button>
+      <h2>Import and export</h2>
+      <button onClick={exportFile}>Export</button>
       <label>Import <input type="file" accept=".json" onChange={importFile} /></label>
-      <p role="status">{message}</p>
+      <Toast {...result} />
     </div>
   )
 }
