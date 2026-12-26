@@ -48,6 +48,19 @@ export const addAppointment = (data) => send(() => {
   return item
 })
 
+// edit an appointment: same checks as booking, but ignore the one being edited
+export const updateAppointment = (data) => send(() => {
+  if (!data.doctorId || !data.time) throw new Error('Choose a doctor and a time')
+  const list = read()
+  if (!list.some((a) => a.id === data.id)) throw new Error('Appointment not found')
+  const clash = list.find((a) => a.id !== data.id && a.doctorId === data.doctorId &&
+    Math.abs(new Date(a.time) - new Date(data.time)) < 30 * 60 * 1000)
+  if (clash) throw new Error(`Clashes with the appointment at ${clash.time.replace('T', ' ')}`)
+  const item = { ...data, fee: price(data.time) }
+  save(list.map((a) => (a.id === item.id ? item : a)))
+  return item
+})
+
 export const removeAppointment = (id) => send(() => {
   save(read().filter((a) => a.id !== id))
   return id

@@ -1,12 +1,14 @@
 // Name: Abdullah Rasheed | Reg No: 2600013
 import { configureStore, createAsyncThunk, createSlice } from '@reduxjs/toolkit'
-import { listDoctors, listAppointments, addAppointment, removeAppointment, restoreAppointment as restoreApi } from './api'
+import { listDoctors, listAppointments, addAppointment, removeAppointment, restoreAppointment as restoreApi, updateAppointment } from './api'
 
 export const fetchDoctors = createAsyncThunk('doctors/list', listDoctors)
 export const fetchAppointments = createAsyncThunk('appointments/list', listAppointments)
 export const bookAppointment = createAsyncThunk('appointments/add', addAppointment)
 export const cancelAppointment = createAsyncThunk('appointments/remove', removeAppointment)
 export const restoreAppointment = createAsyncThunk('appointments/restore', restoreApi)
+
+export const editAppointment = createAsyncThunk('appointments/update', updateAppointment)
 
 const doctorsSlice = createSlice({
   name: 'doctors',
@@ -39,6 +41,9 @@ const appointmentsSlice = createSlice({
         state.items = action.payload
       })
       .addCase(bookAppointment.fulfilled, (state, action) => { state.items.push(action.payload) })
+      .addCase(editAppointment.fulfilled, (state, action) => {
+        state.items = state.items.map((a) => (a.id === action.payload.id ? action.payload : a))
+      })
       .addCase(cancelAppointment.fulfilled, (state, action) => {
         state.items = state.items.filter((a) => a.id !== action.payload)
       })

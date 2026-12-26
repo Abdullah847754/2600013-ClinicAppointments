@@ -115,3 +115,14 @@ code {
 body { background: var(--page); color: var(--ink); }
 p, label, li, a { color: var(--ink); }
 .modal { background: var(--page); color: var(--ink); }
+
+/* mobile layout */
+@media (max-width: 600px) {
+  form, label { display: flex; flex-direction: column; gap: 6px; }
+  form { padding: 0 12px; gap: 12px; }
+  input, select, button { width: 100%; min-height: 44px; box-sizing: border-box; font-size: 16px; }
+  nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 8px; }
+  nav button { width: auto; }
+  ul { padding: 0 12px; list-style: none; }
+  li { margin-bottom: 16px; }
+}
